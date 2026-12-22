@@ -21,11 +21,17 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Настройка Android SDK
-      uses: android-actions/setup-android@v3
+    - name: Скачивание ассетов (если есть скрипт)
+      run: |
+        if [ -f "download_assets.py" ]; then
+          python3 download_assets.py
+        fi
 
-    - name: Права на запуск gradlew
-      run: chmod +x ./android/gradlew || chmod +x ./gradlew
+    - name: Настройка NDK и права на gradlew
+      run: |
+        NDK_PATH=$(ls -d $ANDROID_HOME/ndk/* | tail -n 1)
+        echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+        chmod +x ./android/gradlew || chmod +x ./gradlew
 
     - name: Сборка Debug APK
       run: |
